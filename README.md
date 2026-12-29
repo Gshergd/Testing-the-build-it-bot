@@ -41,9 +41,18 @@ npm start
 
 Keep the process running. When the log shows `Ready as`, open Discord and type `/` to find the commands.
 
+## Deploy on Render
+
+1. Connect the bot repository and choose a Web Service with the Node runtime or a paid Background Worker. Leave the root directory blank when package.json is at the repository root.
+2. Set the build command to `npm install --omit=dev`, start command to `npm start`, and add `DISCORD_TOKEN` as a secret.
+3. For a [Web Service](https://render.com/docs/web-services#port-binding), leave `PORT` at its platform default and set Health Check Path to `/health`. A Background Worker needs no health check.
+4. Deploy and look for `Ready as` in the logs. On a web service, GET or HEAD requests to `/`, `/health` and `/healthz` return 200 after Discord connects and commands register, or 503 while unavailable.
+
+A [free Render web service](https://render.com/docs/free#spinning-down-on-idle) can sleep after 15 minutes without inbound traffic. Discord commands do not wake a sleeping bot. Choose always-on compute for continuous availability.
+
 ## Hosting options
 
-Choose a host that keeps a Node.js process online. This bot does not listen on an HTTP port. Run a single instance and enable automatic restarts.
+Choose a host that keeps a Node.js process online. On web services the bot listens on `0.0.0.0` using the host-provided `PORT`. On workers and local machines without `PORT`, the bot runs without an HTTP server. Run a single instance and enable automatic restarts.
 
 | Host | Cost model | Setup |
 | --- | --- | --- |
