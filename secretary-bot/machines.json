@@ -1,0 +1,59 @@
+[
+  {
+    "name": "slap_individual",
+    "admin": true,
+    "private": false,
+    "description": "",
+    "tracks": [
+      {
+        "name": "Command",
+        "states": [
+          {
+            "id": "aa728d27-c7ad-4b0c-ac9e-25770872e4c3",
+            "name": "Home",
+            "x": 144,
+            "y": 153,
+            "actions": [
+              {
+                "type": "Get field",
+                "kind": "User",
+                "field": "user",
+                "description": "",
+                "variable": "user_to_be_slapped",
+                "scope": "Local",
+                "required": true
+              }
+            ],
+            "ports": [
+              {
+                "key": "on command given",
+                "target": "3b261c58-2e96-4d53-9ad4-d05ca8e6557b"
+              }
+            ]
+          },
+          {
+            "id": "3b261c58-2e96-4d53-9ad4-d05ca8e6557b",
+            "name": "State 2",
+            "x": 444,
+            "y": 182,
+            "actions": [
+              {
+                "type": "Say",
+                "message": "Clapped yo ass {user_to_be_slapped}"
+              }
+            ],
+            "ports": []
+          }
+        ],
+        "commandVariable": "on command given",
+        "variables": [
+          {
+            "name": "user_to_be_slapped",
+            "scope": "Local",
+            "kind": "User"
+          }
+        ]
+      }
+    ]
+  }
+]
