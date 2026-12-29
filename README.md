@@ -1,6 +1,6 @@
 # Orbit Bot
 
-A Discord bot with 1 slash command. It connects to the Discord Gateway and runs as a continuous background process.
+A Discord bot with 2 slash commands. It connects to the Discord Gateway and runs as a continuous background process.
 
 ## Deployment settings
 
@@ -19,14 +19,15 @@ A Discord bot with 1 slash command. It connects to the Discord Gateway and runs 
 
 | Command | Description and inputs | Required permissions | Reply |
 | --- | --- | --- | --- |
-| `/slap_individual <user>` | `user` · User | Administrator | Public |
+| `/welcome setup <channel> <message>` | `channel` · Channel<br>`message` · String | Administrator | Public |
+| `/welcome test` |  | Everyone | Public |
 
 Angle brackets mark required inputs. Square brackets mark optional inputs. Select values in Discord’s slash-command picker. Members need all permissions listed for a command. Reply visibility applies to interaction responses. Separate channel posts remain visible to the channel.
 
 ## Connect Discord
 
 1. Create a dedicated bot application in the [Discord Developer Portal](https://discord.com/developers/applications). Startup replaces this application’s global command list.
-2. The configured events require no privileged gateway intents.
+2. In **Bot → Privileged Gateway Intents**, enable **Server Members Intent**.
 3. Install the bot on your server with the `bot` and `applications.commands` scopes. Grant the permissions needed for the configured actions. For role changes, place the bot’s role above the roles it manages.
 4. Set `DISCORD_TOKEN` as a secret on your host. For local use, copy `.env.example` to `.env` and enter the token there. Never commit the token or share a ZIP containing it.
 
@@ -66,3 +67,5 @@ Check current limits and pricing before deploying. On a VM, install Node.js and 
 ## Persistent data
 
 Keep `globals.json` on persistent storage in the working directory. Back up these files before redeploying. Ephemeral disks can erase saved configuration. Keep runtime data out of Git.
+
+Invite attribution needs Manage Server and can be unavailable when multiple people join together.

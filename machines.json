@@ -1,6 +1,6 @@
 [
   {
-    "name": "slap_individual",
+    "name": "welcome setup",
     "admin": true,
     "private": false,
     "description": "",
@@ -9,37 +9,42 @@
         "name": "Command",
         "states": [
           {
-            "id": "aa728d27-c7ad-4b0c-ac9e-25770872e4c3",
+            "id": "adb33359-16b6-455b-9d02-a02b66eea4ee",
             "name": "Home",
-            "x": 144,
-            "y": 153,
+            "x": 45,
+            "y": 65,
             "actions": [
               {
                 "type": "Get field",
-                "kind": "User",
-                "field": "user",
+                "kind": "Channel",
+                "field": "channel",
                 "description": "",
-                "variable": "user_to_be_slapped",
-                "scope": "Local",
-                "required": true
-              }
-            ],
-            "ports": [
+                "variable": "Welcome channel",
+                "scope": "Global",
+                "required": true,
+                "channelType": "Any",
+                "choices": "",
+                "fallback": "",
+                "collapsed": true
+              },
               {
-                "key": "on command given",
-                "target": "3b261c58-2e96-4d53-9ad4-d05ca8e6557b"
-              }
-            ]
-          },
-          {
-            "id": "3b261c58-2e96-4d53-9ad4-d05ca8e6557b",
-            "name": "State 2",
-            "x": 444,
-            "y": 182,
-            "actions": [
+                "type": "Get field",
+                "kind": "String",
+                "field": "message",
+                "description": "",
+                "variable": "Greeting",
+                "scope": "Global",
+                "required": true,
+                "channelType": "Any",
+                "choices": "",
+                "fallback": "",
+                "collapsed": true
+              },
               {
-                "type": "Say",
-                "message": "Clapped yo ass {user_to_be_slapped}"
+                "type": "Set lookout",
+                "lookout": "Member arrival",
+                "event": "guildMemberAdd",
+                "filterId": ""
               }
             ],
             "ports": []
@@ -48,12 +53,82 @@
         "commandVariable": "on command given",
         "variables": [
           {
-            "name": "user_to_be_slapped",
-            "scope": "Local",
-            "kind": "User"
+            "name": "Welcome channel",
+            "scope": "Global",
+            "kind": "Channel"
+          },
+          {
+            "name": "Greeting",
+            "scope": "Global",
+            "kind": "String"
+          }
+        ]
+      },
+      {
+        "name": "Greet",
+        "states": [
+          {
+            "id": "09a673e7-46ee-409c-bbba-d2d21e16e63d",
+            "name": "Event",
+            "x": 45,
+            "y": 65,
+            "actions": [
+              {
+                "type": "Get lookout",
+                "lookout": "Member arrival",
+                "user": "",
+                "username": "",
+                "timestamp": "",
+                "inviter": "",
+                "userId": "",
+                "channel": "",
+                "message": "",
+                "role": "",
+                "emoji": "",
+                "collapsed": true
+              },
+              {
+                "type": "Send message",
+                "channel": "{Welcome channel}",
+                "message": "{user}, {Greeting}",
+                "reply": false
+              }
+            ],
+            "ports": []
           }
         ]
       }
-    ]
+    ],
+    "eventsOnly": false,
+    "collapsed": true
+  },
+  {
+    "name": "welcome test",
+    "admin": false,
+    "private": false,
+    "description": "",
+    "tracks": [
+      {
+        "name": "Command",
+        "states": [
+          {
+            "id": "ec6a7c63-b4c0-4a33-9503-fc0c3fd59149",
+            "name": "Home",
+            "x": 45,
+            "y": 65,
+            "actions": [
+              {
+                "type": "Say",
+                "message": "{user}, {Greeting}"
+              }
+            ],
+            "ports": []
+          }
+        ],
+        "commandVariable": "on command given"
+      }
+    ],
+    "eventsOnly": false,
+    "collapsed": true
   }
 ]

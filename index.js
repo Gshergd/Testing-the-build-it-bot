@@ -5,6 +5,10 @@
   const graphs=load('./machines.json')
   const events=graphs.flatMap(c=>c.tracks.flatMap(t=>t.states.flatMap(s=>s.actions.filter(a=>!a.disabled&&a.type==='Set lookout').map(a=>a.event))))
   const extra=[]
+  const used=graphs.flatMap(c=>c.tracks.flatMap(t=>t.states.flatMap(s=>s.actions.filter(a=>!a.disabled))))
+  if(used.some(a=>a.type==='Get lookout'&&a.lookout==='Direct bot mention'))extra.push(G.GuildMessages)
+  if(used.some(a=>a.type==='Ask for input'||a.type==='Get lookout'&&a.lookout==='Incoming message'))extra.push(G.GuildMessages,G.MessageContent)
+  if(used.some(a=>a.type==='Server statistic'))extra.push(G.GuildMembers,G.GuildPresences,G.GuildModeration)
   if(events.some(e=>e.startsWith('guildMember')||e.startsWith('member')))extra.push(G.GuildMembers)
   if(events.some(e=>e.startsWith('message')))extra.push(G.GuildMessages,G.MessageContent,G.GuildMessageReactions)
   if(events.some(e=>e.startsWith('voice')&&!e.startsWith('voiceChannel')))extra.push(G.GuildVoiceStates)
@@ -13,6 +17,7 @@
   if(events.some(e=>/^(emoji|sticker)/.test(e)))extra.push(G.GuildExpressions)
   if(events.some(e=>e.startsWith('guildScheduledEvent')))extra.push(G.GuildScheduledEvents)
   const client=new Client({intents:[G.Guilds,...extra,...(flows.some(p=>p.event)?[G.GuildMembers]:[])]})
+
   const custom=load("./machine.js")(client,graphs)
   if(installPackages)custom.push(...installPackages(client,flows,load,log))
   let registered=false
