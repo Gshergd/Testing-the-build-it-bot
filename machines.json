@@ -9,7 +9,7 @@
         "name": "Command",
         "states": [
           {
-            "id": "adb33359-16b6-455b-9d02-a02b66eea4ee",
+            "id": "17f1c14a-4ba8-4fd3-b12d-683ab76db384",
             "name": "Home",
             "x": 45,
             "y": 65,
@@ -68,7 +68,7 @@
         "name": "Greet",
         "states": [
           {
-            "id": "09a673e7-46ee-409c-bbba-d2d21e16e63d",
+            "id": "9d5b04de-f959-4996-b73f-073f7bc08d7b",
             "name": "Event",
             "x": 45,
             "y": 65,
@@ -112,7 +112,7 @@
         "name": "Command",
         "states": [
           {
-            "id": "ec6a7c63-b4c0-4a33-9503-fc0c3fd59149",
+            "id": "cd284b42-6054-4d73-8898-eb8822ed908d",
             "name": "Home",
             "x": 45,
             "y": 65,
@@ -129,6 +129,410 @@
       }
     ],
     "eventsOnly": false,
+    "collapsed": true
+  },
+  {
+    "name": "economy_store",
+    "admin": false,
+    "private": false,
+    "description": "",
+    "tracks": [
+      {
+        "name": "Command",
+        "states": [
+          {
+            "id": "6d3e55a8-b6c9-4ca2-a242-9a17fdbb181f",
+            "name": "Home",
+            "x": 45,
+            "y": 65,
+            "actions": [
+              {
+                "type": "Send components V2",
+                "channel": "",
+                "reply": true,
+                "color": "#5865f2",
+                "title": "Market",
+                "message": "Choose an item to add to your inventory.",
+                "divider": true,
+                "buttons": "Apple | Apple | Primary\nBread | Bread | Primary\nTea | Tea | Primary\nCake | Cake | Primary\nBerry | Berry | Primary",
+                "menuId": "",
+                "options": "",
+                "handler": "Purchase",
+                "ownerOnly": true,
+                "denied": "You are not a good buyer open your own store",
+                "lifetime": "0"
+              }
+            ],
+            "ports": []
+          }
+        ],
+        "commandVariable": "on command given"
+      },
+      {
+        "name": "Purchase",
+        "states": [
+          {
+            "id": "9fc0d498-9e01-4ba7-94b4-0e0463bd88e7",
+            "name": "Event",
+            "x": 45,
+            "y": 65,
+            "actions": [
+              {
+                "type": "Get lookout",
+                "lookout": "Panel interaction",
+                "user": "",
+                "username": "",
+                "timestamp": "",
+                "inviter": "",
+                "userId": "",
+                "channel": "",
+                "message": "",
+                "role": "",
+                "emoji": "",
+                "collapsed": true
+              },
+              {
+                "type": "Update record",
+                "collection": "Inventory",
+                "recordKey": "{userId}:{customId}",
+                "mode": "Add",
+                "value": "1",
+                "scope": "Local",
+                "variable": "Quantity",
+                "collapsed": true
+              },
+              {
+                "type": "Send message",
+                "channel": "",
+                "message": "Bought {customId} ×{Quantity}",
+                "reply": true
+              }
+            ],
+            "ports": []
+          }
+        ],
+        "variables": [
+          {
+            "name": "Quantity",
+            "scope": "Local",
+            "kind": "Number"
+          }
+        ]
+      }
+    ],
+    "eventsOnly": false,
+    "collapsed": true
+  },
+  {
+    "name": "mentions",
+    "admin": false,
+    "private": false,
+    "description": "",
+    "tracks": [
+      {
+        "name": "Command",
+        "states": [
+          {
+            "id": "a8859f50-2145-48a8-938b-85ae320794fb",
+            "name": "Home",
+            "x": 45,
+            "y": 65,
+            "actions": [],
+            "ports": []
+          }
+        ],
+        "commandVariable": "on command given"
+      },
+      {
+        "name": "Ping",
+        "states": [
+          {
+            "id": "7a100018-30fd-455f-bd31-cd387f1f8079",
+            "name": "Event",
+            "x": 45,
+            "y": 65,
+            "actions": [
+              {
+                "type": "Get lookout",
+                "lookout": "Direct bot mention",
+                "user": "",
+                "username": "",
+                "timestamp": "",
+                "inviter": "",
+                "userId": "",
+                "channel": "",
+                "message": "",
+                "role": "",
+                "emoji": "",
+                "collapsed": false
+              },
+              {
+                "type": "Random choice",
+                "items": "You rang? | My circuits are ticklish! | Ping received. Sending snacks. | I was almost asleep. | Beep boop, who dis?",
+                "scope": "Local",
+                "variable": "Fun reply",
+                "collapsed": false
+              },
+              {
+                "type": "Send message",
+                "channel": "{channel}",
+                "message": "{Fun reply}",
+                "reply": false
+              }
+            ],
+            "ports": []
+          }
+        ],
+        "variables": [
+          {
+            "name": "Fun reply",
+            "scope": "Local",
+            "kind": "String"
+          }
+        ]
+      }
+    ],
+    "eventsOnly": true
+  },
+  {
+    "name": "counter",
+    "admin": false,
+    "private": true,
+    "description": "Create a live counter channel.",
+    "tracks": [
+      {
+        "name": "Command",
+        "states": [
+          {
+            "id": "ee60784d-65d4-4ce2-b351-6f71966260d4",
+            "name": "Home",
+            "x": 45,
+            "y": 65,
+            "actions": [
+              {
+                "type": "Get field",
+                "kind": "String",
+                "field": "prefix",
+                "description": "Static prefix for the counter (optional)",
+                "variable": "Prefix",
+                "scope": "Local",
+                "required": false,
+                "channelType": "Any",
+                "choices": "",
+                "fallback": "",
+                "collapsed": false
+              },
+              {
+                "type": "Get field",
+                "kind": "String",
+                "field": "type",
+                "description": "Type of counter to track (optional)",
+                "variable": "Metric",
+                "scope": "Local",
+                "required": false,
+                "channelType": "Any",
+                "choices": "members_and_bots\nmembers_only\nbots_only\nbanned_members\npending_members\nmembers_with_certain_roles\nroles_in_the_server\nmembers_without_roles\nonline_with_certain_roles\noffline_with_certain_roles\nonline_members_(incl_bots)\noffline_members_(incl_bots)",
+                "fallback": "",
+                "collapsed": false
+              },
+              {
+                "type": "Get field",
+                "kind": "Role",
+                "field": "role",
+                "description": "Role (optional)",
+                "variable": "Filter",
+                "scope": "Local",
+                "required": false,
+                "channelType": "Any",
+                "choices": "",
+                "fallback": "",
+                "collapsed": false
+              },
+              {
+                "type": "Is set",
+                "value": "{Prefix}",
+                "collapsed": false
+              },
+              {
+                "type": "Is set",
+                "value": "{Metric}",
+                "collapsed": false
+              }
+            ],
+            "ports": [
+              {
+                "key": "true",
+                "target": "a1f4bfeb-015d-4072-a0ef-35035f1d4744"
+              },
+              {
+                "key": "false",
+                "target": "77ec650f-be9a-442c-b74f-2d4abc68e9cd"
+              }
+            ]
+          },
+          {
+            "id": "a1f4bfeb-015d-4072-a0ef-35035f1d4744",
+            "name": "State 2",
+            "x": 434,
+            "y": 31,
+            "actions": [
+              {
+                "type": "Create voice channel",
+                "name": "{Prefix}: 0",
+                "scope": "Local",
+                "variable": "Destination",
+                "collapsed": true
+              },
+              {
+                "type": "Schedule task",
+                "handler": "Refresh",
+                "taskKey": "{Destination}",
+                "seconds": "60",
+                "capture": "Destination, Prefix, Metric, Filter",
+                "collapsed": true
+              },
+              {
+                "type": "Say",
+                "message": "-# <:Verified:1419186539098800250> Counter channel created: {Destination}"
+              }
+            ],
+            "ports": []
+          },
+          {
+            "id": "77ec650f-be9a-442c-b74f-2d4abc68e9cd",
+            "name": "State 3",
+            "x": 435,
+            "y": 65,
+            "actions": [
+              {
+                "type": "Send embed",
+                "channel": "",
+                "title": "<:Bullet1:1423202134601633913> Create Your Counter",
+                "message": "Use the buttons below to configure your counter.",
+                "color": "#f2eb16",
+                "author": "",
+                "footer": "",
+                "thumbnail": "",
+                "image": "",
+                "url": "",
+                "timestamp": false,
+                "reply": true,
+                "fields": "",
+                "buttons": "Prefix | prefix | Primary\nType | type | Primary\nRole (Optional) | role | Secondary\nSubmit | submit | Success",
+                "handler": "Configure",
+                "ownerOnly": false,
+                "denied": "This panel belongs to someone else.",
+                "lifetime": "300"
+              }
+            ],
+            "ports": []
+          }
+        ],
+        "commandVariable": "on command given",
+        "variables": [
+          {
+            "name": "Prefix",
+            "scope": "Local",
+            "kind": "String"
+          },
+          {
+            "name": "Metric",
+            "scope": "Local",
+            "kind": "String"
+          },
+          {
+            "name": "Filter",
+            "scope": "Local",
+            "kind": "Role"
+          },
+          {
+            "name": "Destination",
+            "scope": "Local",
+            "kind": "Channel"
+          }
+        ]
+      },
+      {
+        "name": "Refresh",
+        "states": [
+          {
+            "id": "c2207595-6be5-492a-af60-717bd26bd082",
+            "name": "Event",
+            "x": 45,
+            "y": 65,
+            "actions": [
+              {
+                "type": "Get lookout",
+                "lookout": "Scheduled task",
+                "user": "",
+                "username": "",
+                "timestamp": "",
+                "inviter": "",
+                "userId": "",
+                "channel": "",
+                "message": "",
+                "role": "",
+                "emoji": "",
+                "collapsed": false
+              },
+              {
+                "type": "Server statistic",
+                "metric": "{Metric}",
+                "roleFilter": "{Filter}",
+                "scope": "Local",
+                "variable": "Total",
+                "collapsed": false
+              },
+              {
+                "type": "Rename channel",
+                "channel": "{Destination}",
+                "name": "{Prefix}: {Total}"
+              }
+            ],
+            "ports": []
+          }
+        ],
+        "variables": [
+          {
+            "name": "Total",
+            "scope": "Local",
+            "kind": "Number"
+          }
+        ]
+      },
+      {
+        "name": "Configure",
+        "states": [
+          {
+            "id": "60abe6df-9f25-4031-b620-d6c031a6b75e",
+            "name": "Event",
+            "x": 45,
+            "y": 65,
+            "actions": [
+              {
+                "type": "Get lookout",
+                "lookout": "Panel interaction",
+                "user": "",
+                "username": "",
+                "timestamp": "",
+                "inviter": "",
+                "userId": "",
+                "channel": "",
+                "message": "",
+                "role": "",
+                "emoji": "",
+                "collapsed": true
+              }
+            ],
+            "ports": []
+          }
+        ]
+      }
+    ],
+    "eventsOnly": false,
+    "permissions": [
+      "ManageChannels"
+    ],
     "collapsed": true
   }
 ]

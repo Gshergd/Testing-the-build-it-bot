@@ -1,6 +1,6 @@
 # Orbit Bot
 
-A Discord bot with 2 slash commands. It connects to the Discord Gateway and runs as a continuous background process.
+A Discord bot with 4 slash commands. It connects to the Discord Gateway and runs as a continuous background process.
 
 ## Deployment settings
 
@@ -15,19 +15,23 @@ A Discord bot with 2 slash commands. It connects to the Discord Gateway and runs
 | Start command | `npm start` |
 | Environment secret | `DISCORD_TOKEN` |
 
+Schedules use globals.json by default. For MongoDB storage set MONGO_URL and TASK_DATABASE. Use an empty dedicated database with read/write access to studio_tasks. When enabled, this collection is authoritative on startup. Existing file schedules are not migrated. Run a single worker.
+
 ## Slash commands
 
 | Command | Description and inputs | Required permissions | Reply |
 | --- | --- | --- | --- |
 | `/welcome setup <channel> <message>` | `channel` · Channel<br>`message` · String | Administrator | Public |
 | `/welcome test` |  | Everyone | Public |
+| `/economy_store` |  | Everyone | Public |
+| `/counter [prefix] [type] [role]` | Create a live counter channel.<br>`prefix` · String — Static prefix for the counter (optional)<br>`type` · String — Type of counter to track (optional)<br>`role` · Role — Role (optional) | Manage Channels | Ephemeral |
 
 Angle brackets mark required inputs. Square brackets mark optional inputs. Select values in Discord’s slash-command picker. Members need all permissions listed for a command. Reply visibility applies to interaction responses. Separate channel posts remain visible to the channel.
 
 ## Connect Discord
 
 1. Create a dedicated bot application in the [Discord Developer Portal](https://discord.com/developers/applications). Startup replaces this application’s global command list.
-2. In **Bot → Privileged Gateway Intents**, enable **Server Members Intent**.
+2. In **Bot → Privileged Gateway Intents**, enable **Presence Intent** and **Server Members Intent**.
 3. Install the bot on your server with the `bot` and `applications.commands` scopes. Grant the permissions needed for the configured actions. For role changes, place the bot’s role above the roles it manages.
 4. Set `DISCORD_TOKEN` as a secret on your host. For local use, copy `.env.example` to `.env` and enter the token there. Never commit the token or share a ZIP containing it.
 
