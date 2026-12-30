@@ -1,6 +1,6 @@
-# Orbit Bot
+# The Secretary™ Build it
 
-A Discord bot with 4 slash commands. It connects to the Discord Gateway and runs as a continuous background process.
+A Discord bot with 3 slash commands. It connects to the Discord Gateway and runs as a continuous background process.
 
 ## Deployment settings
 
@@ -15,23 +15,20 @@ A Discord bot with 4 slash commands. It connects to the Discord Gateway and runs
 | Start command | `npm start` |
 | Environment secret | `DISCORD_TOKEN` |
 
-Schedules use globals.json by default. For MongoDB storage set MONGO_URL and TASK_DATABASE. Use an empty dedicated database with read/write access to studio_tasks. When enabled, this collection is authoritative on startup. Existing file schedules are not migrated. Run a single worker.
-
 ## Slash commands
 
 | Command | Description and inputs | Required permissions | Reply |
 | --- | --- | --- | --- |
-| `/welcome setup <channel> <message>` | `channel` · Channel<br>`message` · String | Administrator | Public |
-| `/welcome test` |  | Everyone | Public |
-| `/economy_store` |  | Everyone | Public |
-| `/counter [prefix] [type] [role]` | Create a live counter channel.<br>`prefix` · String — Static prefix for the counter (optional)<br>`type` · String — Type of counter to track (optional)<br>`role` · Role — Role (optional) | Manage Channels | Ephemeral |
+| `/about` | Learn more about The Secretary™  bot. | Everyone | Public |
+| `/ping` | Check the bot's latency and response times. | Everyone | Public |
+| `/act <option>` | Perform an action on yourself with a GIF.<br>`option` · String — Choose an action | Everyone | Public |
 
 Angle brackets mark required inputs. Square brackets mark optional inputs. Select values in Discord’s slash-command picker. Members need all permissions listed for a command. Reply visibility applies to interaction responses. Separate channel posts remain visible to the channel.
 
 ## Connect Discord
 
 1. Create a dedicated bot application in the [Discord Developer Portal](https://discord.com/developers/applications). Startup replaces this application’s global command list.
-2. In **Bot → Privileged Gateway Intents**, enable **Presence Intent** and **Server Members Intent**.
+2. The configured events require no privileged gateway intents.
 3. Install the bot on your server with the `bot` and `applications.commands` scopes. Grant the permissions needed for the configured actions. For role changes, place the bot’s role above the roles it manages.
 4. Set `DISCORD_TOKEN` as a secret on your host. For local use, copy `.env.example` to `.env` and enter the token there. Never commit the token or share a ZIP containing it.
 
@@ -68,8 +65,10 @@ Choose a host that keeps a Node.js process online. On web services the bot liste
 
 Check current limits and pricing before deploying. On a VM, install Node.js and use a supervisor such as systemd to restart the bot after reboot.
 
-## Persistent data
+## Storage and restarts
+
+No database or database credentials are required. Server settings (including welcome channels and greetings), records, panel bindings and schedules stay in memory while the process runs. Use one running instance.
+
+By default the bot also writes local JSON snapshots. Set BOT_STORAGE=memory to disable file reads and writes. If a snapshot cannot be read or saved, the bot logs a warning and keeps using memory for that file. An unreadable file is left untouched. Memory-only changes disappear on restart.
 
 Keep `globals.json` on persistent storage in the working directory. Back up these files before redeploying. Ephemeral disks can erase saved configuration. Keep runtime data out of Git.
-
-Invite attribution needs Manage Server and can be unavailable when multiple people join together.

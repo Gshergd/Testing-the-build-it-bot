@@ -1,9 +1,117 @@
+function studioFormats(){
+ const rows=s=>String(s||'').split('\n').filter(v=>v.trim()).map(x=>x.split('|').map(v=>v.trim()))
+ function embed(s){
+  if(!s?.trim().startsWith('{'))return {fields:rows(s).map(([name,value,style])=>({name,value,inline:style==='inline'}))}
+  let data
+  try{data=JSON.parse(s)}catch{throw Error('Embed fields need valid JSON or Name | Value lines.')}
+  if(!Array.isArray(data.fields)||data.fields.some(f=>typeof f?.name!=='string'||typeof f.value!=='string'||f.inline!=null&&typeof f.inline!=='boolean'))throw Error('Each embed field needs a name, value and optional inline flag.')
+  if(data.color&&!/^#[0-9a-f]{6}$/i.test(data.color))throw Error('Use a six-digit hex color.')
+  return data
+ }
+ function catalog(field){
+  if(field.kind!=='String'||!field.choices?.trim().startsWith('{'))return null
+  let data
+  try{data=JSON.parse(field.choices)}catch{throw Error('Enter valid JSON in Choices.')}
+  const variants=data.variants
+  if(!variants||typeof variants!=='object'||Array.isArray(variants)||!Object.keys(variants).length)throw Error('Provide a variants object keyed by option name.')
+  const seen=new Set()
+  for(const [key,items] of Object.entries(variants)){
+   const normalized=key.trim().toLowerCase()
+   if(!normalized||key.length>100||seen.has(normalized)||!Array.isArray(items)||!items.length)throw Error('Use distinct names of 1–100 characters with at least one variant.')
+   seen.add(normalized)
+   if(items.some(v=>!v||typeof v!=='object'||Array.isArray(v)||Object.values(v).some(x=>typeof x!=='string')))throw Error('Each variant must be a record of text values.')
+  }
+  for(const k of ['missing','forbidden','error'])if(data[k]!=null&&(typeof data[k]!=='string'||data[k].length>2000))throw Error('Error text must fit in 2,000 characters.')
+  return data
+ }
+ function button([label,id,style,icon],fmt){
+  const b={type:2,label:fmt(label)}
+  if(style==='Link'){
+   if(!/^https?:\/\/[^\s]+$/i.test(id)||id.length>512)throw Error('Link buttons require an HTTP or HTTPS URL.')
+   Object.assign(b,{style:5,url:id})
+  }else Object.assign(b,{style:({Primary:1,Secondary:2,Success:3,Danger:4})[style]||1,custom_id:id})
+  if(icon){
+   const m=icon.match(/^<(a?):(\w+):(\d+)>$/)
+   b.emoji=m?{animated:!!m[1],name:m[2],id:m[3]}:{name:icon}
+  }
+  return b
+ }
+ function layout(a,fmt){
+  const children=[],lines=a.message.split('\n'),text=[]
+  const rich=lines.some(l=>l==='---'||/^!\[.*\]\(.+\)$/.test(l))
+  if(a.title)text.push((rich?'# ':'## ')+fmt(a.title))
+  function flush(){
+   const content=text.splice(0).join('\n')
+   if(content.trim())children.push({type:10,content})
+  }
+  for(const line of lines){
+   const media=line.match(/^!\[([^\]]*)\]\((.+)\)$/)
+   if(line==='---'){flush();children.push({type:14,divider:true,spacing:1})}
+   else if(media){
+    flush()
+    const url=fmt(media[2])
+    if(!/^https?:\/\/[^\s]+$/i.test(url))throw Error('Media needs an HTTP or HTTPS URL.')
+    const item={media:{url}}
+    if(media[1])item.description=fmt(media[1])
+    children.push({type:12,items:[item]})
+   }else text.push(fmt(line))
+  }
+  flush()
+  const buttons=rows(a.buttons).map(row=>button(row,fmt))
+  if(!rich&&a.divider&&(buttons.length||a.menuId))children.push({type:14,divider:true,spacing:1})
+  if(buttons.length)children.push({type:1,components:buttons})
+  if(a.menuId)children.push({type:1,components:[{type:3,custom_id:a.menuId,options:rows(a.options).map(([label,value])=>({label:fmt(label),value:value||label}))}]})
+  if(!children.length||children.length>10)throw Error('A container needs 1–10 sections.')
+  const container={type:17,components:children}
+  if(a.accent??!rich)container.accent_color=parseInt(a.color.slice(1),16)
+  return container
+ }
+ function stats(client,commands,started,elapsed){
+  const guilds=[...(client.guilds?.cache?.values()||[])]
+  const latency=Math.max(0,Math.round(client.ws?.ping||0))
+  const seconds=Math.floor((Date.now()-started)/1000),days=Math.floor(seconds/86400)
+  const pad=n=>String(n).padStart(2,'0')
+  return {botAvatar:client.user?.displayAvatarURL?.()||'',guildCount:guilds.length,
+   totalUsers:guilds.reduce((n,g)=>n+(g.memberCount||0),0).toLocaleString('en-US'),
+   commandCount:commands.length,latency,totalPing:Math.round(latency+elapsed),
+   uptime:(days?days+' day'+(days===1?'':'s')+', ':'')+Math.floor(seconds/3600)%24+':'+pad(Math.floor(seconds/60)%60)+':'+pad(seconds%60)}
+ }
+ return {embed,catalog,button,layout,stats}
+}
+function botState(fs,log,file){
+ let data={},writable=typeof process==='undefined'||process.env?.BOT_STORAGE!=='memory'
+ function memoryOnly(reason){
+  writable=false
+  const warn=log.warn||log.error||console.warn
+  warn.call(log,'Using memory only for '+file+' ('+reason+'). Changes will be lost when this process stops.')
+ }
+ if(writable){
+  try{
+   const snapshot=JSON.parse(fs.readFileSync(file,'utf8'))
+   if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot))throw Error('invalid snapshot')
+   data=snapshot
+  }catch(err){
+   // Do not overwrite an unreadable snapshot with an empty one.
+   if(err.code!=='ENOENT')memoryOnly(err.code||'invalid snapshot')
+  }
+ }
+ function persist(){
+  if(!writable)return
+  const temp=file.replace(/\.json$/,'.tmp')
+  try{
+   fs.writeFileSync(temp,JSON.stringify(data))
+   fs.renameSync(temp,file)
+  }catch(err){memoryOnly(err.code||'write failed')}
+ }
+ return {data,persist}
+}
 function contentIssue(a,fmt=v=>String(v??'')){
  const rows=v=>(v||'').split('\n').filter(s=>s.trim()).map(s=>s.split('|').map(p=>p.trim()))
  const text=fmt(a.message)
  if(['Say','Send message','Direct message','Edit message','Ask for input'].includes(a.type)&&text.length>2000)return 'Messages allow 2,000 characters.'
  if(a.type==='Send embed'){
-  const fields=rows(a.fields)
+  let fields
+  try{fields=studioFormats().embed(a.fields).fields.map(f=>[f.name,f.value])}catch(e){return e.message}
   if(fields.length>25)return 'An embed allows 25 fields.'
   const parts=[['Title',fmt(a.title),256],['Description',text,4096],['Author',fmt(a.author),256],['Footer',fmt(a.footer),2048]]
   for(const [i,[name,value]] of fields.entries()){
@@ -16,8 +124,9 @@ function contentIssue(a,fmt=v=>String(v??'')){
  if(a.type==='Send components V2'||a.type==='Send embed'&&a.buttons){
   const buttons=rows(a.buttons),options=rows(a.options),ids=new Set(),values=new Set()
   if(buttons.length>5)return 'A row allows 5 buttons.'
-  for(const [label,id] of buttons){
+  for(const [label,id,style] of buttons){
    if(!label||fmt(label).length>80)return 'Button labels need 1-80 characters.'
+   if(style==='Link'){if(!/^https?:\/\/[^\s]+$/i.test(id)||id.length>512)return 'Use a valid link URL.';continue}
    if(!id||id.length>100||ids.has(id))return 'Use unique button IDs of 1-100 characters.'
    ids.add(id)
   }
@@ -35,10 +144,10 @@ function contentIssue(a,fmt=v=>String(v??'')){
  if(['Create channel','Create voice channel','Rename channel','Create thread','Create role','Rename role'].includes(a.type)&&fmt(a.name).length>100)return 'Names allow 100 characters.'
 }
 module.exports = function wireMachines(client,graphs,adapter){
+ const formats=studioFormats(),started=Date.now()
  const load=adapter?.load||require,log=adapter?.log||console
  const {SlashCommandBuilder,PermissionFlagsBits:F,ChannelType}=load('discord.js'),fs=load('node:fs')
- const disk=fs.existsSync('globals.json')?JSON.parse(fs.readFileSync('globals.json','utf8')):{}
- const persist=()=>{fs.writeFileSync('globals.tmp',JSON.stringify(disk));fs.renameSync('globals.tmp','globals.json')}
+ const {data:disk,persist}=botState(fs,log,'globals.json')
  const invites=new Map()
  const globals=graphs.flatMap(c=>c.tracks.flatMap(t=>(t.variables||[]).filter(d=>d.scope==='Global')))
  const enabled=graphs.flatMap(c=>c.tracks.flatMap(t=>t.states.flatMap(s=>s.actions))).filter(a=>!a.disabled&&a.type==='Set lookout')
@@ -68,15 +177,21 @@ module.exports = function wireMachines(client,graphs,adapter){
   const kinds={Text:['GuildText','GuildAnnouncement'],Voice:['GuildVoice'],Category:['GuildCategory'],Stage:['GuildStageVoice'],Forum:['GuildForum'],Announcement:['GuildAnnouncement']}
   if(a.channelType!=='Any')o.addChannelTypes(...(kinds[a.channelType]||kinds.Text).map(k=>ChannelType[k]))
  }
- if(a.kind==='String'&&a.choices?.trim())o.addChoices(...a.choices.split('\n').map(v=>v.trim()).filter(Boolean).map(value=>({name:value,value})))
+ if(formats.catalog(a))o.setAutocomplete(true)
+ else if(a.kind==='String'&&a.choices?.trim())o.addChoices(...a.choices.split('\n').map(v=>v.trim()).filter(Boolean).map(value=>({name:value,value})))
  return o})
  }
  return cmd
  }
- if(!child)commands.push(configure(new SlashCommandBuilder().setDMPermission(false)))
+ const builder=()=>{
+  const b=new SlashCommandBuilder()
+  if(!c.allowDM&&!c.userInstall)return b.setDMPermission(false)
+  return b.setContexts(...(c.allowDM?[0,1,2]:[0])).setIntegrationTypes(...(c.userInstall?[0,1]:[0]))
+ }
+ if(!child)commands.push(configure(builder()))
  else{
   if(!parents.has(root)){
-   const group=new SlashCommandBuilder().setName(root).setDescription(root).setDMPermission(false)
+   const group=builder().setName(root).setDescription(root)
    parents.set(root,group);commands.push(group)
   }
   parents.get(root).addSubcommand(configure)
@@ -105,7 +220,7 @@ module.exports = function wireMachines(client,graphs,adapter){
  const deliver=async body=>{
   const reply=i&&(a.type==='Ask for input'||a.reply||a.type==='Say')
   if(reply&&i.replied&&(c.private||event.event==="buttonClick"))body.flags=(body.flags||0)|64
-  const sent=await (reply?(i.replied?i.followUp(body):i.editReply(body)):target().send(body))
+  const sent=await (reply?(i.replied?i.followUp(body):i.deferred?i.editReply(body):i.reply({...body,flags:(body.flags||0)|(c.private?64:0),fetchReply:!!a.handler})):target().send(body))
   if(sent?.id){
    vars.lastMessageId=sent.id
    if(a.handler&&['Send embed','Send components V2'].includes(a.type)){
@@ -117,12 +232,7 @@ module.exports = function wireMachines(client,graphs,adapter){
  }
  switch(a.type){
  case 'Send components V2':{
-  const children=[{type:10,content:(a.title?'## '+fmt(a.title)+'\n':'')+text}]
-  const buttons=lines(a.buttons).map(([label,custom_id,style])=>({type:2,label:fmt(label),custom_id,style:({Primary:1,Secondary:2,Success:3,Danger:4})[style]||1}))
-  if(a.divider&&(buttons.length||a.menuId))children.push({type:14,divider:true,spacing:1})
-  if(buttons.length)children.push({type:1,components:buttons})
-  if(a.menuId)children.push({type:1,components:[{type:3,custom_id:a.menuId,options:lines(a.options).map(([label,value])=>({label:fmt(label),value:value||label}))}]})
-  await deliver({flags:32768,components:[{type:17,accent_color:parseInt(a.color.slice(1),16),components:children}],allowedMentions:payload.allowedMentions})
+  await deliver({flags:32768,components:[formats.layout(a,fmt)],allowedMentions:{parse:[]}})
   break}
  case 'Edit message':await (await message()).edit(payload);break
  case 'Delete message':await (await message()).delete();break
@@ -184,16 +294,15 @@ module.exports = function wireMachines(client,graphs,adapter){
   if(a.remove)await answer.delete().catch(()=>{})
   store(a,value);break}
 
- case 'Check expiry':passed=await deadline(a,g);break
+ case 'Check expiry':throw Error('Remove the retired expiry check from this flow.')
  case 'Server statistic':store(a,await metric(g,fmt(a.metric),id(a.roleFilter)));break
  case 'Schedule task':{
-  if(restoring)await restoring
   const key=fmt(a.taskKey),seconds=Number(a.seconds),values={}
   if(!key||!Number.isInteger(seconds)||seconds<60)throw Error('Use a task key and an interval of at least 60 seconds.')
   for(const k of a.capture.split(',').map(x=>x.trim()).filter(Boolean))if(Object.hasOwn(vars,k))values[k]=vars[k]
-  await saveJob(g,JSON.stringify([c.name,a.handler,key]),{key,seconds,values,channel:channel?.id,user:user.id,command:c.name,handler:a.handler,next:Date.now()+seconds*1000})
+  saveJob(g,JSON.stringify([c.name,a.handler,key]),{key,seconds,values,channel:channel?.id,user:user.id,command:c.name,handler:a.handler,next:Date.now()+seconds*1000})
   break}
- case 'Cancel task':await saveJob(g,JSON.stringify([c.name,a.handler,fmt(a.taskKey)]),null);break
+ case 'Cancel task':saveJob(g,JSON.stringify([c.name,a.handler,fmt(a.taskKey)]),null);break
  case 'Run tasks':{
   for(const job of Object.values(data.jobs||{}))if(job.handler===a.handler&&job.command===c.name)job.next=0
   await tick();break}
@@ -226,16 +335,18 @@ module.exports = function wireMachines(client,graphs,adapter){
  case 'Get lookout':{const source={...vars};for(const k of Object.keys(a).filter(k=>!['type','lookout','outputs','disabled','collapsed'].includes(k)))if(a[k])store({variable:a[k],scope:a.outputs?.[k]},source[k]??'unknown');break}
  case 'Say':case 'Send message':await deliver(payload);break
  case 'Send embed':{
- const e={description:text,color:parseInt(a.color.slice(1),16)}
+ const spec=formats.embed(a.fields)
+ const e={description:text,color:parseInt((spec.color||a.color).slice(1),16)}
  if(a.title)e.title=fmt(a.title)
  if(a.footer)e.footer={text:fmt(a.footer)}
+ if(e.footer&&(spec.footerIcon||a.footerIcon))e.footer.icon_url=fmt(spec.footerIcon||a.footerIcon)
  if(a.image)e.image={url:fmt(a.image)}
  if(a.thumbnail)e.thumbnail={url:fmt(a.thumbnail)}
  if(a.author)e.author={name:fmt(a.author)}
  if(a.url)e.url=fmt(a.url)
  if(a.timestamp)e.timestamp=new Date().toISOString()
- if(a.fields?.trim())e.fields=lines(a.fields).map(([name,value,style])=>({name:fmt(name),value:fmt(value),inline:style==='inline'}))
- const components=a.buttons?.trim()?[{type:1,components:lines(a.buttons).map(([label,custom_id,style])=>({type:2,label:fmt(label),custom_id,style:({Primary:1,Secondary:2,Success:3,Danger:4})[style]||1}))}]:[]
+ if(spec.fields.length)e.fields=spec.fields.map(f=>({name:fmt(f.name),value:fmt(f.value),inline:!!f.inline}))
+ const components=a.buttons?.trim()?[{type:1,components:lines(a.buttons).map(row=>formats.button(row,fmt))}]:[]
  await deliver({embeds:[e],components,allowedMentions:{parse:[]}});break}
  case 'Direct message':await (await member()).send(payload);break
  case 'Rename channel':if(target().name!==fmt(a.name))await target().setName(fmt(a.name));break
@@ -267,18 +378,67 @@ module.exports = function wireMachines(client,graphs,adapter){
  state=t.states.find(s=>s.id===next)
  }
  }
+ const history=new Map()
  client.on('interactionCreate',async i=>{
- if(!i.isChatInputCommand()||!i.inCachedGuild())return
- const path=[i.commandName,i.options.getSubcommand?.(false)].filter(Boolean).join(" ")
- const c=graphs.find(c=>!c.eventsOnly&&c.name===path);if(!c)return
- try{
- if(!c.admin&&c.permissions?.some(name=>!i.memberPermissions.has(F[name])))return i.reply({content:'Missing required permissions: '+c.permissions.join(', '),flags:64})
- if(c.admin&&!i.memberPermissions.has(F.Administrator))return i.reply({content:'Administrator required.',flags:64})
- await i.deferReply(c.private?{flags:64}:{})
- await execute(c,c.tracks[0],i.guild,i.user,i.channel,i)
- if(!i.replied)await i.editReply('Done.')
- }catch(e){log.error(e.message);if(i.deferred&&!i.replied)await i.editReply('Check variables and bot permissions.').catch(()=>{})}
+  const auto=i.isAutocomplete?.()
+  if(!auto&&!i.isChatInputCommand())return
+  const path=[i.commandName,i.options.getSubcommand?.(false)].filter(Boolean).join(' ')
+  const c=graphs.find(c=>!c.eventsOnly&&c.name===path);if(!c)return
+  const dm=!i.inCachedGuild()
+  if(dm&&(!c.allowDM||i.guildId))return
+  const respond=async content=>{
+   const body={content:String(content).slice(0,2000),flags:64,allowedMentions:{parse:[]}}
+   if(i.deferred||i.replied)return i.followUp(body)
+   return i.reply(body)
+  }
+  let config
+  try{
+   const fields=c.tracks[0].states[0].actions.filter(a=>!a.disabled&&a.type==='Get field')
+   if(auto){
+    const focused=i.options.getFocused(true)
+    const field=fields.find(a=>a.field===focused.name)
+    const options=field&&formats.catalog(field)
+    return await i.respond(Object.keys(options?.variants||{}).filter(k=>k.toLowerCase().includes(String(focused.value).toLowerCase())).slice(0,25).map(name=>({name,value:name})))
+   }
+   if(!c.admin&&c.permissions?.some(name=>!i.memberPermissions?.has(F[name])))return respond('Missing required permissions: '+c.permissions.join(', '))
+   if(c.admin&&!i.memberPermissions?.has(F.Administrator))return respond('Administrator required.')
+   const extra={}
+   for(const field of fields){
+    const lookup=formats.catalog(field)
+    if(!lookup)continue
+    config=lookup
+    const input=i.options.get(field.field)?.value
+    if(input==null&&!field.required)continue
+    const key=Object.keys(lookup.variants).find(k=>k.trim().toLowerCase()===String(input).trim().toLowerCase())
+    if(!key)return await respond(lookup.missing||'Unknown option.')
+    const bucket=path+' '+field.field
+    if(!history.has(bucket))history.set(bucket,new Map())
+    const recent=history.get(bucket),items=lookup.variants[key]
+    const alternatives=items.filter(item=>JSON.stringify(item)!==recent.get(i.user.id))
+    const pool=alternatives.length?alternatives:items
+    const variant=pool[Math.floor(Math.random()*pool.length)]
+    recent.set(i.user.id,JSON.stringify(variant))
+    const limit=Math.min(5000,Math.max(1,Number(lookup.history)||5000))
+    while(recent.size>limit)recent.delete(recent.keys().next().value)
+    for(const [name,value] of Object.entries(variant))extra[field.variable+'.'+name]=value.replace(/\{(?:author|user)\}/g,mention(i.user))
+   }
+   const clock=()=>typeof performance==='undefined'?Date.now():performance.now()
+   const start=clock()
+   if(!config&&!c.immediate)await i.deferReply(c.private?{flags:64}:{})
+   Object.assign(extra,formats.stats(client,commands,started,clock()-start))
+   const guild=i.guild||{id:'dm-'+i.user.id,name:'Direct message',memberCount:0}
+   await execute(c,c.tracks[0],guild,i.user,i.channel,i,extra)
+   if(!i.replied)await (i.deferred?i.editReply('Done.'):i.reply({content:'Done.',flags:c.private?64:0}))
+  }catch(e){
+   log.error(e.message)
+   if(auto)return
+   const forbidden=e.status===403||e.code===50013
+   const message=(forbidden&&config?.forbidden)||config?.error?.replaceAll('{error}',()=>e.message)||'Check variables and bot permissions.'
+   if(i.deferred&&!i.replied)await i.editReply(message).catch(()=>{})
+   else await respond(message).catch(()=>{})
+  }
  })
+
  // A bound panel belongs to its own Discord message, not the last command caller.
  const gateOf=t=>t.states[0].actions[0]
  const tracksFor=(c,key)=>c.tracks.slice(1).filter(t=>gateOf(t)?.type==='Get lookout'&&!gateOf(t).disabled&&gateOf(t).lookout===key)
@@ -316,52 +476,11 @@ module.exports = function wireMachines(client,graphs,adapter){
   if(panels?.[m.id]){delete panels[m.id];persist()}
  })
 
- let mongo
- function scheduledCollection(){
-  if(adapter||!process.env.TASK_DATABASE)return null
-  if(!process.env.MONGO_URL)throw Error('Set MONGO_URL with TASK_DATABASE.')
-  mongo??=new (load('mongodb').MongoClient)(process.env.MONGO_URL)
-  return mongo.db(process.env.TASK_DATABASE).collection('studio_tasks')
- }
- function jobId(g,key){return JSON.stringify([client.user.id,g.id,key])}
- async function saveJob(g,key,job){
-  const collection=scheduledCollection()
-  if(collection){
-   const filter={_id:jobId(g,key)}
-   if(job)await collection.replaceOne(filter,{...filter,app:client.user.id,guild:g.id,key,job},{upsert:true})
-   else await collection.deleteOne(filter)
-  }
+ function saveJob(g,key,job){
   const jobs=(disk[g.id].jobs??={})
   if(job)jobs[key]=job
   else delete jobs[key]
   persist()
- }
- async function restoreJobs(){
-  const collection=scheduledCollection()
-  if(!collection)return
-  const restored=new Map()
-  for await(const {guild,key,job} of collection.find({app:client.user.id})){
-   if(!client.guilds.cache.has(guild))continue
-   if(!restored.has(guild))restored.set(guild,Object.create(null))
-   restored.get(guild)[key]=job
-  }
-  for(const g of client.guilds.cache.values()){
-   const data=disk[g.id]??={vars:{},watch:{}}
-   data.jobs=restored.get(g.id)||{}
-  }
- }
-
- async function deadline(a,g){
-  if(adapter)return adapter.deadline?.(a,g)??false
-  if(!process.env.MONGO_URL)throw Error('Set MONGO_URL for database checks.')
-  mongo??=new (load('mongodb').MongoClient)(process.env.MONGO_URL)
-  const doc=await mongo.db(a.database).collection(a.collection).findOne({_id:String(g.id)})
-  const raw=doc?.[a.property]
-  if(!raw)return false
-  const m=String(raw).match(/^(\d\d)\/(\d\d)\/(\d{4})$/)
-  const end=m?new Date(+m[3],+m[2]-1,+m[1]):new Date(raw)
-  if(m&&(end.getDate()!==+m[1]||end.getMonth()!==+m[2]-1))return false
-  return Date.now()<=end.getTime()
  }
  async function metric(g,kind,role){
   if(kind==='roles_in_the_server')return g.roles.cache.size
@@ -392,10 +511,9 @@ module.exports = function wireMachines(client,graphs,adapter){
   if(!test)throw Error('Unknown server metric')
   return members.filter(test).length
  }
- let ticking=false,restoring
+ let ticking=false
  async function tick(now=Date.now()){
   if(ticking)return
-  if(restoring)await restoring
   ticking=true
   try{
    for(const g of client.guilds.cache.values()){
@@ -417,8 +535,7 @@ module.exports = function wireMachines(client,graphs,adapter){
  }
  if(adapter)adapter.tick=tick
  else if(graphs.some(c=>tracksFor(c,'Scheduled task').length))client.once('clientReady',()=>{
-  restoring=restoreJobs()
-  restoring.then(()=>setInterval(()=>tick().catch(e=>log.error(e.message)),5000).unref()).catch(e=>log.error('Could not restore scheduled jobs: '+e.message))
+  setInterval(()=>tick().catch(e=>log.error(e.message)),5000).unref()
  })
 
  const voiceTests={

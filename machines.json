@@ -1,125 +1,38 @@
 [
   {
-    "name": "welcome setup",
-    "admin": true,
-    "private": false,
-    "description": "",
-    "tracks": [
-      {
-        "name": "Command",
-        "states": [
-          {
-            "id": "17f1c14a-4ba8-4fd3-b12d-683ab76db384",
-            "name": "Home",
-            "x": 45,
-            "y": 65,
-            "actions": [
-              {
-                "type": "Get field",
-                "kind": "Channel",
-                "field": "channel",
-                "description": "",
-                "variable": "Welcome channel",
-                "scope": "Global",
-                "required": true,
-                "channelType": "Any",
-                "choices": "",
-                "fallback": "",
-                "collapsed": true
-              },
-              {
-                "type": "Get field",
-                "kind": "String",
-                "field": "message",
-                "description": "",
-                "variable": "Greeting",
-                "scope": "Global",
-                "required": true,
-                "channelType": "Any",
-                "choices": "",
-                "fallback": "",
-                "collapsed": true
-              },
-              {
-                "type": "Set lookout",
-                "lookout": "Member arrival",
-                "event": "guildMemberAdd",
-                "filterId": ""
-              }
-            ],
-            "ports": []
-          }
-        ],
-        "commandVariable": "on command given",
-        "variables": [
-          {
-            "name": "Welcome channel",
-            "scope": "Global",
-            "kind": "Channel"
-          },
-          {
-            "name": "Greeting",
-            "scope": "Global",
-            "kind": "String"
-          }
-        ]
-      },
-      {
-        "name": "Greet",
-        "states": [
-          {
-            "id": "9d5b04de-f959-4996-b73f-073f7bc08d7b",
-            "name": "Event",
-            "x": 45,
-            "y": 65,
-            "actions": [
-              {
-                "type": "Get lookout",
-                "lookout": "Member arrival",
-                "user": "",
-                "username": "",
-                "timestamp": "",
-                "inviter": "",
-                "userId": "",
-                "channel": "",
-                "message": "",
-                "role": "",
-                "emoji": "",
-                "collapsed": true
-              },
-              {
-                "type": "Send message",
-                "channel": "{Welcome channel}",
-                "message": "{user}, {Greeting}",
-                "reply": false
-              }
-            ],
-            "ports": []
-          }
-        ]
-      }
-    ],
-    "eventsOnly": false,
-    "collapsed": true
-  },
-  {
-    "name": "welcome test",
+    "name": "about",
     "admin": false,
     "private": false,
-    "description": "",
+    "description": "Learn more about The Secretary™  bot.",
     "tracks": [
       {
         "name": "Command",
         "states": [
           {
-            "id": "cd284b42-6054-4d73-8898-eb8822ed908d",
+            "id": "b714613f-bae4-40f5-866b-1c88f299984f",
             "name": "Home",
             "x": 45,
             "y": 65,
             "actions": [
               {
-                "type": "Say",
-                "message": "{user}, {Greeting}"
+                "type": "Send embed",
+                "channel": "",
+                "title": "<:commute:1544081901806035108> The Secretary™ ",
+                "message": "**The Secretary™ ** is developed and maintained by a single individual, built to serve exactly as its name suggests—while offering much more.Your support and feedback, help us continue improving—every user matters.",
+                "color": "#f2eb16",
+                "author": "",
+                "footer": "Office of the Chief Developer • The Secretary™ ",
+                "thumbnail": "{botAvatar}",
+                "image": "",
+                "url": "",
+                "timestamp": false,
+                "reply": true,
+                "fields": "{\n  \"color\": \"#2B2D31\",\n  \"footerIcon\": \"{botAvatar}\",\n  \"fields\": [\n    {\n      \"name\": \"<:Owner:1419208982236495902> Ownership\",\n      \"value\": \"```ansi\\n\\u001b[1;33mGshergd Luvinski\\u001b[0m\\n```\",\n      \"inline\": true\n    },\n    {\n      \"name\": \"<:Verified:1419186539098800250> Framework\",\n      \"value\": \"```Python 3.13.3\\nDC 2.6.4```\",\n      \"inline\": true\n    },\n    {\n      \"name\": \"<:Maintenance:1423200042860286023> Reach\",\n      \"value\": \"```{guildCount} servers\\n= {totalUsers} users```\",\n      \"inline\": true\n    },\n    {\n      \"name\": \"<:Timeout:1423186126109282344> Latency\",\n      \"value\": \"```{latency} ms```\",\n      \"inline\": true\n    },\n    {\n      \"name\": \"<:Quote:1423184590725451776> Commands\",\n      \"value\": \"```{commandCount} / cmds```\",\n      \"inline\": true\n    },\n    {\n      \"name\": \"<:AFK:1423185266444734567> Uptime\",\n      \"value\": \"```{uptime}```\",\n      \"inline\": true\n    },\n    {\n      \"name\": \"<:Giveaway:1423204173478105100> Appreciation\",\n      \"value\": \"Thank you for being a part of **The Secretary™ ** — together, let’s uphold excellence, discipline, and innovation.\\n[Review Us](https://top.gg/bot/1382221868869746739#reviews) | [Terms of Service](https://thesecretary.xyz/terms-of-service) | [Privacy Policy](https://thesecretary.xyz/privacy-policy) | [Discord](https://thesecretary.xyz/invite) | [Community](https://hub.thesecretary.xyz/)\",\n      \"inline\": false\n    }\n  ]\n}",
+                "buttons": "",
+                "handler": "",
+                "ownerOnly": false,
+                "denied": "This panel belongs to someone else.",
+                "lifetime": "0"
               }
             ],
             "ports": []
@@ -129,19 +42,22 @@
       }
     ],
     "eventsOnly": false,
-    "collapsed": true
+    "collapsed": false,
+    "allowDM": true,
+    "userInstall": true,
+    "immediate": true
   },
   {
-    "name": "economy_store",
+    "name": "ping",
     "admin": false,
     "private": false,
-    "description": "",
+    "description": "Check the bot's latency and response times.",
     "tracks": [
       {
         "name": "Command",
         "states": [
           {
-            "id": "6d3e55a8-b6c9-4ca2-a242-9a17fdbb181f",
+            "id": "4014058c-a4d7-4f58-9393-c76347fba454",
             "name": "Home",
             "x": 45,
             "y": 65,
@@ -151,15 +67,15 @@
                 "channel": "",
                 "reply": true,
                 "color": "#5865f2",
-                "title": "Market",
-                "message": "Choose an item to add to your inventory.",
+                "title": "",
+                "message": "# Pong\n-# If you see this, I am still alive and working ;)\n---\n<:Ri:1537817720580735071>Ping\n> <:Sec:1538251768993947700> {totalPing}ms\n\n<:Ri:1537817720580735071>Uptime\n> <:Sec:1538251768993947700> {uptime}",
                 "divider": true,
-                "buttons": "Apple | Apple | Primary\nBread | Bread | Primary\nTea | Tea | Primary\nCake | Cake | Primary\nBerry | Berry | Primary",
+                "buttons": "Realtime Status | https://hub.thesecretary.xyz/status | Link | <:Tick:1540630355969576960>",
                 "menuId": "",
                 "options": "",
-                "handler": "Purchase",
-                "ownerOnly": true,
-                "denied": "You are not a good buyer open your own store",
+                "handler": "",
+                "ownerOnly": false,
+                "denied": "This panel belongs to someone else.",
                 "lifetime": "0"
               }
             ],
@@ -167,144 +83,25 @@
           }
         ],
         "commandVariable": "on command given"
-      },
-      {
-        "name": "Purchase",
-        "states": [
-          {
-            "id": "9fc0d498-9e01-4ba7-94b4-0e0463bd88e7",
-            "name": "Event",
-            "x": 45,
-            "y": 65,
-            "actions": [
-              {
-                "type": "Get lookout",
-                "lookout": "Panel interaction",
-                "user": "",
-                "username": "",
-                "timestamp": "",
-                "inviter": "",
-                "userId": "",
-                "channel": "",
-                "message": "",
-                "role": "",
-                "emoji": "",
-                "collapsed": true
-              },
-              {
-                "type": "Update record",
-                "collection": "Inventory",
-                "recordKey": "{userId}:{customId}",
-                "mode": "Add",
-                "value": "1",
-                "scope": "Local",
-                "variable": "Quantity",
-                "collapsed": true
-              },
-              {
-                "type": "Send message",
-                "channel": "",
-                "message": "Bought {customId} ×{Quantity}",
-                "reply": true
-              }
-            ],
-            "ports": []
-          }
-        ],
-        "variables": [
-          {
-            "name": "Quantity",
-            "scope": "Local",
-            "kind": "Number"
-          }
-        ]
       }
     ],
     "eventsOnly": false,
-    "collapsed": true
+    "collapsed": false,
+    "allowDM": true,
+    "userInstall": true,
+    "immediate": false
   },
   {
-    "name": "mentions",
+    "name": "act",
     "admin": false,
     "private": false,
-    "description": "",
+    "description": "Perform an action on yourself with a GIF.",
     "tracks": [
       {
         "name": "Command",
         "states": [
           {
-            "id": "a8859f50-2145-48a8-938b-85ae320794fb",
-            "name": "Home",
-            "x": 45,
-            "y": 65,
-            "actions": [],
-            "ports": []
-          }
-        ],
-        "commandVariable": "on command given"
-      },
-      {
-        "name": "Ping",
-        "states": [
-          {
-            "id": "7a100018-30fd-455f-bd31-cd387f1f8079",
-            "name": "Event",
-            "x": 45,
-            "y": 65,
-            "actions": [
-              {
-                "type": "Get lookout",
-                "lookout": "Direct bot mention",
-                "user": "",
-                "username": "",
-                "timestamp": "",
-                "inviter": "",
-                "userId": "",
-                "channel": "",
-                "message": "",
-                "role": "",
-                "emoji": "",
-                "collapsed": false
-              },
-              {
-                "type": "Random choice",
-                "items": "You rang? | My circuits are ticklish! | Ping received. Sending snacks. | I was almost asleep. | Beep boop, who dis?",
-                "scope": "Local",
-                "variable": "Fun reply",
-                "collapsed": false
-              },
-              {
-                "type": "Send message",
-                "channel": "{channel}",
-                "message": "{Fun reply}",
-                "reply": false
-              }
-            ],
-            "ports": []
-          }
-        ],
-        "variables": [
-          {
-            "name": "Fun reply",
-            "scope": "Local",
-            "kind": "String"
-          }
-        ]
-      }
-    ],
-    "eventsOnly": true
-  },
-  {
-    "name": "counter",
-    "admin": false,
-    "private": true,
-    "description": "Create a live counter channel.",
-    "tracks": [
-      {
-        "name": "Command",
-        "states": [
-          {
-            "id": "ee60784d-65d4-4ce2-b351-6f71966260d4",
+            "id": "f22ae4a1-0921-43cf-bfdf-36817d184d82",
             "name": "Home",
             "x": 45,
             "y": 65,
@@ -312,117 +109,31 @@
               {
                 "type": "Get field",
                 "kind": "String",
-                "field": "prefix",
-                "description": "Static prefix for the counter (optional)",
-                "variable": "Prefix",
+                "field": "option",
+                "description": "Choose an action",
+                "variable": "Activity",
                 "scope": "Local",
-                "required": false,
+                "required": true,
                 "channelType": "Any",
-                "choices": "",
+                "choices": "{\"variants\":{\"Sleepy\":[{\"gif\":\"https://cdn.discordapp.com/attachments/1334578853653385337/1415991958790340720/Sleepy.gif?ex=68c538c6&is=68c3e746&hm=fa84d3b86b62f44abe2649a9ba70035a1fb6292bdf1a87ecb8cbd847d152377a&\",\"title\":\"Feeling drowsy…\",\"message\":\"{author} is getting really sleepy...\"}],\"Dance\":[{\"gif\":\"https://cdn.discordapp.com/attachments/1334578853653385337/1415991846563352667/dance_-_Made_with_Clipchamp_1.gif?ex=68c538ac&is=68c3e72c&hm=e5f4059467a903095ea7980feeeeb70610bd5373dcdf296967ff0c25420e771c&\",\"title\":\"Positive vibes!\",\"message\":\"{author} is dancing!\"}],\"Happy\":[{\"gif\":\"https://cdn.discordapp.com/attachments/1334578853653385337/1415994379058806824/happy_-_Made_with_Clipchamp.gif?ex=68c53b07&is=68c3e987&hm=65852f790630a3956f760d8c956eb184e640f39ae63b9f7de45224015c82baa8&\",\"title\":\"HAPPY!\",\"message\":\"{author} is Happy!\"}],\"Busy\":[{\"gif\":\"https://cdn.discordapp.com/attachments/1334578853653385337/1415994558818422784/dance_-_Made_with_Clipchamp_2.gif?ex=68c53b32&is=68c3e9b2&hm=8eef3f53f745c8b8c3d00b50be2da9be20c1cc7c49188a9effb6e6bde7c70b51&\",\"title\":\"Sorry Busy Riht now!\",\"message\":\"{author} is too busy in life!\"}],\"Sad\":[{\"gif\":\"https://cdn.discordapp.com/attachments/1334578853653385337/1415995217064235060/happy_-_Made_with_Clipchamp_2.gif?ex=68c53bcf&is=68c3ea4f&hm=704286169075b4622cdbcbb87f3e2956215459123eb598cf43183a70087fc2b3&\",\"title\":\"So poor!\",\"message\":\"{author} is real SAD\"}],\"Relaxed\":[{\"gif\":\"https://cdn.discordapp.com/attachments/1334578853653385337/1415998399051993159/sad_-_Made_with_Clipchamp.gif?ex=68c53ec6&is=68c3ed46&hm=1335197441fb5072da03e519626916b96b1b2e6575f31e2c8e1c9f7b54f85719&\",\"title\":\"Relax a while!\",\"message\":\"{author} is relaxed\"}],\"Peaceful\":[{\"gif\":\"https://cdn.discordapp.com/attachments/1334578853653385337/1415998707299516540/re_-_Made_with_Clipchamp_1.gif?ex=68c53f0f&is=68c3ed8f&hm=a3c8863c80a4e223317f3f8e1ec4812d762bcdd8cd3bb1ac960947c8e4ea5599&\",\"title\":\"Beautiful!\",\"message\":\"{author} Peace out!\"}],\"Honoured\":[{\"gif\":\"https://cdn.discordapp.com/attachments/1334578853653385337/1416000282659262506/h_-_Made_with_Clipchamp.gif?ex=68c54087&is=68c3ef07&hm=ac4e04cd817372ff730e3465411c75cacca7b162f1d2cadec35c634eeec91e73&\",\"title\":\"Felt Honoured!\",\"message\":\"{author} remarks honor.\"}],\"Sick\":[{\"gif\":\"https://cdn.discordapp.com/attachments/1334578853653385337/1416002018283225160/Sick.gif?ex=68c54225&is=68c3f0a5&hm=f3fe4789282ffb78e4f7421881e3134069ffc234890bd93e0f379009707f7304&\",\"title\":\"See a doctor\",\"message\":\"{author} is real sick.\"}],\"Cry\":[{\"gif\":\"https://cdn.discordapp.com/attachments/1334578853653385337/1416002360542625822/s_-_Made_with_Clipchamp_3.gif?ex=68c54276&is=68c3f0f6&hm=b6bbf1f11d90f62b2c38137e0de64298c954fcec8638825f25d4cb614acd6861&\",\"title\":\"I am Afraid Sister!\",\"message\":\"{author} is about to cry.\"}],\"Laugh\":[{\"gif\":\"https://cdn.discordapp.com/attachments/1334578853653385337/1431900414722310224/v_-_Made_with_Clipchamp_1.gif?ex=68ff18ae&is=68fdc72e&hm=d575312d25d2cb1473f3b56ca6ebb6d39a1cee9eda4398c32b702ee2bdfa7437&\",\"title\":\"XD\",\"message\":\"{author} is laughing.\"}],\"Vip\":[{\"gif\":\"https://cdn.discordapp.com/attachments/1334578853653385337/1431900559140716605/v_-_Made_with_Clipchamp.gif?ex=68ff18d0&is=68fdc750&hm=6f4a8a307580ad537c223fa6a4768a93a0cbb714f3ab89eaaf9e2a80661ee01e&\",\"title\":\"Vips in the house!\",\"message\":\"Please clear the way {author} is in the house.\"}],\"Cooked\":[{\"gif\":\"https://cdn.discordapp.com/attachments/1334578853653385337/1431902740543438898/v_-_Made_with_Clipchamp_2.gif?ex=68ff1ad8&is=68fdc958&hm=f04913e03bd1afc552ee89548af300b5d6cf798f8cb121f972313b6ba63802bc&\",\"title\":\"Cooked\",\"message\":\"{author} is cooked, and fried.\"}]},\"missing\":\"-# <:Error:1423194250203365458> That act doesn't exist.\",\"forbidden\":\"-# <:Error:1423194250203365458> I lack permission to send embeds.\",\"error\":\"-# <:Error:1423194250203365458> Unexpected error: {error}\",\"history\":5000}",
                 "fallback": "",
                 "collapsed": false
               },
               {
-                "type": "Get field",
-                "kind": "String",
-                "field": "type",
-                "description": "Type of counter to track (optional)",
-                "variable": "Metric",
-                "scope": "Local",
-                "required": false,
-                "channelType": "Any",
-                "choices": "members_and_bots\nmembers_only\nbots_only\nbanned_members\npending_members\nmembers_with_certain_roles\nroles_in_the_server\nmembers_without_roles\nonline_with_certain_roles\noffline_with_certain_roles\nonline_members_(incl_bots)\noffline_members_(incl_bots)",
-                "fallback": "",
-                "collapsed": false
-              },
-              {
-                "type": "Get field",
-                "kind": "Role",
-                "field": "role",
-                "description": "Role (optional)",
-                "variable": "Filter",
-                "scope": "Local",
-                "required": false,
-                "channelType": "Any",
-                "choices": "",
-                "fallback": "",
-                "collapsed": false
-              },
-              {
-                "type": "Is set",
-                "value": "{Prefix}",
-                "collapsed": false
-              },
-              {
-                "type": "Is set",
-                "value": "{Metric}",
-                "collapsed": false
-              }
-            ],
-            "ports": [
-              {
-                "key": "true",
-                "target": "a1f4bfeb-015d-4072-a0ef-35035f1d4744"
-              },
-              {
-                "key": "false",
-                "target": "77ec650f-be9a-442c-b74f-2d4abc68e9cd"
-              }
-            ]
-          },
-          {
-            "id": "a1f4bfeb-015d-4072-a0ef-35035f1d4744",
-            "name": "State 2",
-            "x": 434,
-            "y": 31,
-            "actions": [
-              {
-                "type": "Create voice channel",
-                "name": "{Prefix}: 0",
-                "scope": "Local",
-                "variable": "Destination",
-                "collapsed": true
-              },
-              {
-                "type": "Schedule task",
-                "handler": "Refresh",
-                "taskKey": "{Destination}",
-                "seconds": "60",
-                "capture": "Destination, Prefix, Metric, Filter",
-                "collapsed": true
-              },
-              {
-                "type": "Say",
-                "message": "-# <:Verified:1419186539098800250> Counter channel created: {Destination}"
-              }
-            ],
-            "ports": []
-          },
-          {
-            "id": "77ec650f-be9a-442c-b74f-2d4abc68e9cd",
-            "name": "State 3",
-            "x": 435,
-            "y": 65,
-            "actions": [
-              {
-                "type": "Send embed",
+                "type": "Send components V2",
                 "channel": "",
-                "title": "<:Bullet1:1423202134601633913> Create Your Counter",
-                "message": "Use the buttons below to configure your counter.",
-                "color": "#f2eb16",
-                "author": "",
-                "footer": "",
-                "thumbnail": "",
-                "image": "",
-                "url": "",
-                "timestamp": false,
                 "reply": true,
-                "fields": "",
-                "buttons": "Prefix | prefix | Primary\nType | type | Primary\nRole (Optional) | role | Secondary\nSubmit | submit | Success",
-                "handler": "Configure",
+                "color": "#5865f2",
+                "title": "{Activity.title}",
+                "message": "{Activity.message}\n![]({Activity.gif})",
+                "divider": true,
+                "buttons": "",
+                "menuId": "",
+                "options": "",
+                "handler": "",
                 "ownerOnly": false,
                 "denied": "This panel belongs to someone else.",
-                "lifetime": "300"
+                "lifetime": "0"
               }
             ],
             "ports": []
@@ -431,108 +142,17 @@
         "commandVariable": "on command given",
         "variables": [
           {
-            "name": "Prefix",
+            "name": "Activity",
             "scope": "Local",
             "kind": "String"
-          },
-          {
-            "name": "Metric",
-            "scope": "Local",
-            "kind": "String"
-          },
-          {
-            "name": "Filter",
-            "scope": "Local",
-            "kind": "Role"
-          },
-          {
-            "name": "Destination",
-            "scope": "Local",
-            "kind": "Channel"
-          }
-        ]
-      },
-      {
-        "name": "Refresh",
-        "states": [
-          {
-            "id": "c2207595-6be5-492a-af60-717bd26bd082",
-            "name": "Event",
-            "x": 45,
-            "y": 65,
-            "actions": [
-              {
-                "type": "Get lookout",
-                "lookout": "Scheduled task",
-                "user": "",
-                "username": "",
-                "timestamp": "",
-                "inviter": "",
-                "userId": "",
-                "channel": "",
-                "message": "",
-                "role": "",
-                "emoji": "",
-                "collapsed": false
-              },
-              {
-                "type": "Server statistic",
-                "metric": "{Metric}",
-                "roleFilter": "{Filter}",
-                "scope": "Local",
-                "variable": "Total",
-                "collapsed": false
-              },
-              {
-                "type": "Rename channel",
-                "channel": "{Destination}",
-                "name": "{Prefix}: {Total}"
-              }
-            ],
-            "ports": []
-          }
-        ],
-        "variables": [
-          {
-            "name": "Total",
-            "scope": "Local",
-            "kind": "Number"
-          }
-        ]
-      },
-      {
-        "name": "Configure",
-        "states": [
-          {
-            "id": "60abe6df-9f25-4031-b620-d6c031a6b75e",
-            "name": "Event",
-            "x": 45,
-            "y": 65,
-            "actions": [
-              {
-                "type": "Get lookout",
-                "lookout": "Panel interaction",
-                "user": "",
-                "username": "",
-                "timestamp": "",
-                "inviter": "",
-                "userId": "",
-                "channel": "",
-                "message": "",
-                "role": "",
-                "emoji": "",
-                "collapsed": true
-              }
-            ],
-            "ports": []
           }
         ]
       }
     ],
     "eventsOnly": false,
-    "permissions": [
-      "ManageChannels"
-    ],
-    "collapsed": true
+    "collapsed": false,
+    "allowDM": true,
+    "userInstall": false,
+    "immediate": true
   }
 ]
